@@ -1,0 +1,21 @@
+name: release-zip
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble zip
+        run: |
+          cat chunks/chunk-* > biryani-game-full.zip
+          ls -lh biryani-game-full.zip
+          sha256sum biryani-game-full.zip
+          echo "cc9520d812da9f18d5de46dd4c63295c0a0bf7ebf69a236bfb32d38c16c48f73  biryani-game-full.zip" | sha256sum -c -
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.2.1 biryani-game-full.zip --title "Biryani Battlegrounds v1.2.1 - Full Project" --notes "Full Godot project zip (110 MB) with character models and assets. Unzip and open petu-battle-royale/project.godot in Godot. SHA256: cc9520d812da9f18d5de46dd4c63295c0a0bf7ebf69a236bfb32d38c16c48f73" || gh release upload v1.2.1 biryani-game-full.zip --clobber
